@@ -371,6 +371,10 @@ function render() {
   controller?.abort();
   busy = false;
   if (page === 16) {
+    const welcomeGeneration = generation;
+    setTimeout(() => {
+      if (generation === welcomeGeneration) go(0);
+    }, 5000);
     app.innerHTML =
       '<main class="splash">' +
       dial() +
@@ -629,6 +633,3 @@ document.addEventListener(
   { passive: false },
 );
 render();
-setTimeout(() => {
-  if (page === 16) go(0);
-}, 950);
