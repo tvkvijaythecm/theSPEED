@@ -62,7 +62,7 @@ const online = () => navigator.onLine,
   net = navigator.connection;
 const connection = () =>
   ({ wifi: "Wi-Fi", cellular: "Mobile", ethernet: "Ethernet" })[net?.type] ||
-  "Unknown";
+  null;
 const records = JSON.parse(localStorage.tests || "[]");
 let page = 16,
   stack = [],
@@ -112,11 +112,11 @@ const grid = () =>
     .join("") +
   "</div>";
 function home() {
-  return `<div class="status"><span><i class="dot" style="background:${online() ? "" : "#ff4343"}"></i>${online() ? "Online" : "Offline"}</span>${button(11, icon(connection() === "Mobile" ? Signal : Wifi) + (connection() === "Unknown" ? "Network Quality" : connection()) + icon(ChevronRight))}</div>
+  return `<div class="status"><span><i class="dot" style="background:${online() ? "" : "#ff4343"}"></i>${online() ? "Online" : "Offline"}</span>${button(11, icon(connection() === "Mobile" ? Signal : Wifi) + (connection() || "Network Quality") + icon(ChevronRight))}</div>
  <button data-go="start" class="box hero">${dial()}<strong>Speed Test</strong><small>Check your internet speed</small><span class="box action">Start Test ${icon(ArrowRight)}</span></button>
  <h2>Quick Tools</h2>${grid()}`;
 }
-const types = ["All", "Wi-Fi", "Mobile", "Unknown", "Ethernet"];
+const types = ["All", "Wi-Fi", "Mobile", "Ethernet"];
 const size = (n) =>
   n >= 1e9 ? (n / 1e9).toFixed(2) + " GB" : +(n / 1e6).toFixed(2) + " MB";
 const date = (t) =>
@@ -207,9 +207,35 @@ function results(x) {
     panel("Download • Mbps", x.down, "#96f58f") +
     row("Upload", x.up + " Mbps") +
     row("HTTP ping", x.ping + " ms") +
-    row(x.type, size(x.bytes))
+    row(types.slice(1).includes(x.type) ? x.type : "Test data", size(x.bytes))
   );
 }
+function batterySummary() {
+  if (!battery) return "";
+  const status = battery.charging
+    ? (battery.level === 1 ? "Fully charged" : "Charging")
+    : "On battery";
+  return row(status, Math.round(battery.level * 100) + "%", battery.charging ? Zap : BatteryFull);
+}
+
+function batteryMonitor() {
+  if (!battery) {
+    const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    return panel("Battery", icon(BatteryFull)) + (apple
+      ? "<h2>Show battery percentage</h2><p>iOS keeps battery readings private. Open <strong>Settings → Battery → Battery Percentage</strong> to see your charge in the status bar during tests.</p><p>You can also open Control Center to check your charge.</p>"
+      : "<p>This device doesn’t share battery readings with TheSpeed. Check Settings → Battery for charge details.</p>");
+  }
+  const percent = Math.round(battery.level * 100);
+  const seconds = battery.charging ? battery.chargingTime : battery.dischargingTime;
+  return panel("Battery level", percent + "%", percent <= 20 ? "#ffab65" : "#96f58f") +
+    `<progress aria-label="Battery charge" max="100" value="${percent}"></progress>` +
+    batterySummary() +
+    (Number.isFinite(seconds) && seconds > 0
+      ? row(battery.charging ? "Time to full" : "Estimated time left", Math.ceil(seconds / 60) + " min")
+      : "");
+}
+
 function content() {
   switch (page) {
     case 0:
@@ -219,15 +245,8 @@ function content() {
         '<div id="result">' +
         dial(-105) +
         panel("Download • Mbps", "—", "#71e8ff") +
-        '</div><select aria-label="Connection type" id="type">' +
-        types
-          .slice(1)
-          .map(
-            (k) =>
-              `<option ${k === connection() ? "selected" : ""}>${k}</option>`,
-          )
-          .join("") +
-        "</select><p>Test against this app’s server. Select your connection type for history. Uses up to " +
+        '</div><div id="power">' + batterySummary() +
+        "</div><p>Each speed test uses up to " +
         (localStorage.light ? 2 : 12) +
         " MB.</p>" +
         action("run", "Start Test") +
@@ -274,7 +293,7 @@ function content() {
     }
     case 6:
       return (
-        panel("Connection type", connection(), "#71e8ff") +
+        panel("Wi-Fi settings", connection() || icon(Wifi), "#71e8ff") +
         "<p>Browsers cannot scan nearby Wi-Fi networks or read network names and signal strength. Open Settings → Wi-Fi on your device to compare networks and connect.</p>" +
         link(11, Signal)
       );
@@ -294,34 +313,14 @@ function content() {
     case 9:
       return usage();
     case 10:
-      return battery
-        ? panel("Battery level", Math.round(battery.level * 100) + "%") +
-            row(
-              "Status",
-              battery.charging ? "Charging / full" : "On battery",
-              Zap,
-            ) +
-            row(
-              "Time to full",
-              battery.charging && isFinite(battery.chargingTime)
-                ? Math.ceil(battery.chargingTime / 60) + " min"
-                : "Unknown",
-            )
-        : panel("Battery", icon(BatteryFull)) +
-            "<p>Battery readings are unavailable in this browser. Check your device’s battery settings.</p>";
+      return batteryMonitor();
     case 11:
       return (
-        panel("Browser status", online() ? "Online" : "Offline") +
-        row("Connection", connection()) +
-        row(
-          "Effective network",
-          net?.effectiveType?.toUpperCase() || "Unknown",
-        ) +
-        row(
-          "Estimated download",
-          net?.downlink ? net.downlink + " Mbps" : "Unknown",
-        ) +
-        row("Estimated RTT", net?.rtt ? net.rtt + " ms" : "Unknown") +
+        panel("Network status", online() ? "Online" : "Offline") +
+        (connection() ? row("Connection", connection()) : "") +
+        (net?.effectiveType ? row("Effective network", net.effectiveType.toUpperCase()) : "") +
+        (net?.downlink ? row("Estimated download", net.downlink + " Mbps") : "") +
+        (net?.rtt ? row("Estimated RTT", net.rtt + " ms") : "") +
         action(7, "Check Stability")
       );
     case 13:
@@ -346,12 +345,12 @@ function content() {
         '<div class="center">' +
         logo +
         "</div>" +
-        row("Developer", "tvkvijaythecm") +
+        row("Developer", "Suresh Kaleyanna") +
         row("Version", "1.0.0") +
-        '<p>A lightweight internet speed meter. Your results stay in this browser.</p><a href="https://github.com/tvkvijaythecm/theSPEED">Project on GitHub</a>'
+        '<p>A lightweight internet speed meter. Your results stay on this device.</p><a href="mailto:hello@suresh.app">hello@suresh.app</a>'
       );
     case 15:
-      return '<h2>How do I test my speed?</h2><p>Pause large transfers, choose Test, select your connection and tap Start Test. Compare repeat measurements in Test History.</p><h2>Why do results vary?</h2><p>Server distance, congestion and VPNs affect throughput. Try Diagnostics to check response times.</p><h2>Contact support</h2><a href="https://github.com/tvkvijaythecm/theSPEED/issues/new">Report a problem on GitHub ↗</a>';
+      return '<h2>How do I test my speed?</h2><p>Pause large transfers, choose Test and tap Start Test. Compare repeat measurements in Test History.</p><h2>Why do results vary?</h2><p>Server distance, congestion and VPNs affect throughput. Try Diagnostics to check response times.</p><h2>Contact support</h2><a href="mailto:hello@suresh.app">hello@suresh.app</a>';
     case 17:
       return records.length
         ? "<h2>Last test completed</h2>" +
@@ -468,8 +467,7 @@ async function run(id, b) {
   b.textContent = "Stop";
   try {
     if (id === "run") {
-      const type = document.querySelector("#type");
-      type.disabled = true;
+      const type = connection();
       const n = localStorage.light ? 1000000 : 4000000;
       out.innerHTML = panel("Measuring latency…", "…");
       const ping = await measure();
@@ -493,7 +491,7 @@ async function run(id, b) {
         ping,
         t: Date.now(),
         bytes: localStorage.light ? 2e6 : 12e6,
-        type: type.value,
+        type,
       };
       records.unshift(x);
       localStorage.tests = JSON.stringify(records);
@@ -605,10 +603,16 @@ navigator
   .getBattery?.()
   .then((x) => {
     battery = x;
-    x.onlevelchange = x.onchargingchange = () => {
+    function refreshBattery() {
       if (page === 10) render();
-    };
-    x.onlevelchange();
+      const power = document.querySelector("#power");
+      if (power) power.innerHTML = batterySummary();
+    }
+    for (const event of ["levelchange", "chargingchange", "chargingtimechange", "dischargingtimechange"]) {
+      x.addEventListener(event, refreshBattery);
+    }
+    document.addEventListener("visibilitychange", refreshBattery);
+    refreshBattery();
   })
   .catch(() => {});
 window.ononline = window.onoffline = () => {

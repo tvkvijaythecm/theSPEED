@@ -20,7 +20,7 @@ TheSpeed is a progressive web app (PWA). A browser tab shows installation instru
 - **Android** — Open the site in Chrome and tap **Install App**. If the button is missing, use **⋮ → Add to Home screen → Install**.
 - **Desktop** — Use the install option in Chrome or Edge. The app keeps its phone-sized layout.
 
-Open the app, tap **Get Started**, then choose **Test** in the bottom bar. Check the connection label before tapping **Start Test**. If your device reports **Unknown**, choose **Wi-Fi** or **Mobile** manually. This label determines which history filter includes the result. Changing it does not switch networks.
+Open the app, tap **Get Started**, then choose **Test** in the bottom bar. Tap **Start Test**. TheSpeed detects Wi-Fi or mobile data when the device shares that information. Otherwise, results appear under **All** and count toward overall usage.
 
 ## Features
 
@@ -82,4 +82,4 @@ Both Vite servers use the same handler as Vercel for `/api/measure`. Deploy the 
 
 ---
 
-[Report a problem](https://github.com/tvkvijaythecm/theSPEED/issues/new) · [Developer](https://github.com/tvkvijaythecm)
+Developed by **Suresh Kaleyanna** · [hello@suresh.app](mailto:hello@suresh.app)
