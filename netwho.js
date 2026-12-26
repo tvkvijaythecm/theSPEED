@@ -10,6 +10,34 @@ function privateIP(ip) {
     (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168));
 }
 
+// Host candidates only. Never contact STUN/TURN or connect to a peer.
+function localAddresses() {
+  return new Promise(resolve => {
+    const addresses = new Set();
+    let peer;
+    const finish = () => {
+      clearTimeout(timer);
+      peer?.close();
+      resolve([...addresses]);
+    };
+    const timer = setTimeout(finish, 3000);
+    try {
+      peer = new RTCPeerConnection({ iceServers: [] });
+      peer.onicecandidate = ({ candidate }) => {
+        if (!candidate) return finish();
+        const ip = candidate.address;
+        if (candidate.type === "host" && /^(?:\d{1,3}\.){3}\d{1,3}$/.test(ip) && privateIP(ip)) {
+          addresses.add(ip);
+        }
+      };
+      peer.createDataChannel("local");
+      peer.createOffer().then(offer => peer.setLocalDescription(offer)).catch(finish);
+    } catch {
+      finish();
+    }
+  });
+}
+
 export function readDevices(text) {
   const found = new Map();
   for (const line of text.split(/\r?\n/)) {
@@ -68,11 +96,45 @@ export function mountNetWho(root) {
   function importer() {
     root.innerHTML = `<h2>Find devices in a list</h2>
       <p>Copy the connected devices from your router’s settings or load a CSV or text file. Use one private IPv4 address per line. Name and status are optional.</p>
+      <button id="my-ip" class="box row" style="--bg:#71e8ff">${icon(Radar)} Find my IP</button>
+      <div id="ip-result" role="status"></div>
       <input aria-label="Router list" type="file" accept=".txt,.csv,text/plain,text/csv">
       <textarea class="box" rows="5" aria-label="Device list" placeholder="Example:&#10;192.168.1.4, Phone, Online&#10;192.168.1.1, Router, Online"></textarea>
       <p role="status"></p><button class="box action">Find devices</button>
       <button class="box row" id="cancel">Cancel</button>`;
-    const note = find("[role=status]");
+    const note = find("p[role=status]");
+    const scan = find("#my-ip");
+    const result = find("#ip-result");
+    const field = find("textarea");
+    scan.onclick = async () => {
+      scan.disabled = true;
+      result.textContent = "Checking this device…";
+      const addresses = await localAddresses();
+      scan.disabled = false;
+      if (!addresses.length) {
+        const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        result.textContent = "No local IPv4 address shared. " + (apple
+          ? "Open Settings → Wi-Fi → ⓘ beside your network. Copy IP Address under IPv4 Address and paste it below."
+          : "Open your connected Wi-Fi network’s settings and paste its IPv4 address below.");
+        return;
+      }
+      function insert(ip) {
+        if (!readDevices(field.value).some(d => d.ip === ip)) {
+          field.value = [field.value.trim(), ip + ", This device"].filter(Boolean).join("\n");
+        }
+        result.textContent = "Your local IP is " + ip + ". Tap Find devices to save it.";
+      }
+      if (addresses.length === 1) return insert(addresses[0]);
+      result.textContent = "Select this device’s Wi-Fi address";
+      for (const ip of addresses) {
+        const choice = document.createElement("button");
+        choice.className = "box row";
+        choice.textContent = ip;
+        choice.onclick = () => insert(ip);
+        result.append(choice);
+      }
+    };
     find("input").onchange = async e => {
       const file = e.target.files[0];
       if (!file) return;

@@ -40,7 +40,7 @@ Open the app, tap **Get Started**, then choose **Test** in the bottom bar. Tap *
 
 Open **NetWho → Add or import devices**. Paste your router’s connected device list or choose a CSV or text file. Use one private IPv4 address per line, for example `192.168.1.4, Phone, Online`. Tap **Find devices** and select a result to rename it, set its type or forget it.
 
-NetWho makes no network requests. It stores records locally by IP address. Online and offline labels come from the imported snapshot. The PWA cannot discover devices automatically. Reimport to update entries and forget stale entries when changing networks or when an address is reassigned.
+Tap **Find my IP** to check whether your browser shares a private IPv4 address for this device. If it is hidden, copy the address from Wi-Fi settings. NetWho uses no external lookup services. It stores records locally by IP address. Online and offline labels come from the imported snapshot. The PWA cannot discover devices automatically. Reimport to update entries and forget stale entries when changing networks or when an address is reassigned.
 
 ## How the measurements work
 
