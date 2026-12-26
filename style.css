@@ -396,8 +396,30 @@ html {
     background: #fffaf0;
   }
 }
-progress {
-  width: 100%;
-  height: 24px;
-  accent-color: #198132;
+.nw-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #ffab65;
+  margin: 6px 0 20px;
 }
+.nw-banner svg {
+  width: 68px;
+  height: 68px;
+  padding: 6px;
+  background: #96f58f;
+  border-radius: 50%;
+  border: 3px solid;
+  stroke-width: 1.7;
+}
+.nw-banner strong {
+  font: 800 29px "Barlow Condensed";
+}
+#netwho small {
+  display: block;
+  font: 600 15px Barlow;
+  margin-top: 5px;
+}
+#netwho input { margin-top: 14px; }
+#netwho textarea { font: inherit; resize: vertical; }
+#forget { background: #ff9bbd; }

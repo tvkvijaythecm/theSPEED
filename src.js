@@ -1,3 +1,4 @@
+import { mountNetWho } from "./netwho.js";
 import {
   createElement,
   Menu,
@@ -14,7 +15,7 @@ import {
   Wifi,
   Activity,
   Gamepad2,
-  BatteryFull,
+  Radar,
   Database,
   ChevronRight,
   Settings,
@@ -34,7 +35,7 @@ const tools = [
   ["Diagnostics", Activity, "#ff9bbd"],
   ["Ping Monitor", Gamepad2, "#bfabff"],
   ["Data Usage", Database, "#96f58f"],
-  ["Battery Monitor", BatteryFull, "#ffab65"],
+  ["NetWho", Radar, "#ffab65"],
 ];
 const nav = [
   ["Home", House],
@@ -67,7 +68,6 @@ const records = JSON.parse(localStorage.tests || "[]");
 let page = 16,
   stack = [],
   generation = 0,
-  battery,
   filter = "All",
   period = 0,
   offset = 0,
@@ -210,32 +210,6 @@ function results(x) {
     row(types.slice(1).includes(x.type) ? x.type : "Test data", size(x.bytes))
   );
 }
-function batterySummary() {
-  if (!battery) return "";
-  const status = battery.charging
-    ? (battery.level === 1 ? "Fully charged" : "Charging")
-    : "On battery";
-  return row(status, Math.round(battery.level * 100) + "%", battery.charging ? Zap : BatteryFull);
-}
-
-function batteryMonitor() {
-  if (!battery) {
-    const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    return panel("Battery", icon(BatteryFull)) + (apple
-      ? "<h2>Show battery percentage</h2><p>iOS keeps battery readings private. Open <strong>Settings → Battery → Battery Percentage</strong> to see your charge in the status bar during tests.</p><p>You can also open Control Center to check your charge.</p>"
-      : "<p>This device doesn’t share battery readings with TheSpeed. Check Settings → Battery for charge details.</p>");
-  }
-  const percent = Math.round(battery.level * 100);
-  const seconds = battery.charging ? battery.chargingTime : battery.dischargingTime;
-  return panel("Battery level", percent + "%", percent <= 20 ? "#ffab65" : "#96f58f") +
-    `<progress aria-label="Battery charge" max="100" value="${percent}"></progress>` +
-    batterySummary() +
-    (Number.isFinite(seconds) && seconds > 0
-      ? row(battery.charging ? "Time to full" : "Estimated time left", Math.ceil(seconds / 60) + " min")
-      : "");
-}
-
 function content() {
   switch (page) {
     case 0:
@@ -245,7 +219,6 @@ function content() {
         '<div id="result">' +
         dial(-105) +
         panel("Download • Mbps", "—", "#71e8ff") +
-        '</div><div id="power">' + batterySummary() +
         "</div><p>Each speed test uses up to " +
         (localStorage.light ? 2 : 12) +
         " MB.</p>" +
@@ -313,7 +286,7 @@ function content() {
     case 9:
       return usage();
     case 10:
-      return batteryMonitor();
+      return '<section id="netwho"></section>';
     case 11:
       return (
         panel("Network status", online() ? "Online" : "Offline") +
@@ -405,6 +378,7 @@ function render() {
         b.textContent || names[b.dataset.go] || "Back",
       ),
     );
+  if (page === 10) mountNetWho(document.querySelector("#netwho"));
   const target = document.querySelector("#target");
   if (target)
     target.onchange = () =>
@@ -566,7 +540,7 @@ async function run(id, b) {
 }
 app.onclick = (e) => {
   const b = e.target.closest("button");
-  if (!b) return;
+  if (!b?.dataset.go) return;
   let id = b.dataset.go;
   if (id === "start") {
     go(1);
@@ -599,22 +573,6 @@ app.onclick = (e) => {
     }
   } else go(id);
 };
-navigator
-  .getBattery?.()
-  .then((x) => {
-    battery = x;
-    function refreshBattery() {
-      if (page === 10) render();
-      const power = document.querySelector("#power");
-      if (power) power.innerHTML = batterySummary();
-    }
-    for (const event of ["levelchange", "chargingchange", "chargingtimechange", "dischargingtimechange"]) {
-      x.addEventListener(event, refreshBattery);
-    }
-    document.addEventListener("visibilitychange", refreshBattery);
-    refreshBattery();
-  })
-  .catch(() => {});
 window.ononline = window.onoffline = () => {
   if ([0, 11].includes(page)) render();
 };

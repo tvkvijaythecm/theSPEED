@@ -32,7 +32,15 @@ Open the app, tap **Get Started**, then choose **Test** in the bottom bar. Tap *
 | Ping Monitor | Sample web response times for TheSpeed, Discord, Steam or a custom HTTPS destination. Game servers may respond differently. |
 | Data Usage | Review daily, weekly and monthly test totals, see the last seven days and set a monthly alert. |
 | Network Quality & WiFi Detector | Check available connection estimates and find instructions for comparing nearby networks in device settings. |
-| Battery Monitor | Check charge level, charging status and estimated time to full on supported devices. |
+| NetWho | Find local devices in a router list, filter by reported status and edit names and types offline. |
+
+## NetWho
+
+<img src="docs/screens/netwho.png" width="230" alt="NetWho with three sample devices imported from a router list">
+
+Open **NetWho → Add or import devices**. Paste your router’s connected device list or choose a CSV or text file. Use one private IPv4 address per line, for example `192.168.1.4, Phone, Online`. Tap **Find devices** and select a result to rename it, set its type or forget it.
+
+NetWho makes no network requests. It stores records locally by IP address. Online and offline labels come from the imported snapshot. The PWA cannot discover devices automatically. Reimport to update entries and forget stale entries when changing networks or when an address is reassigned.
 
 ## How the measurements work
 
@@ -57,7 +65,7 @@ The speedometer ties the app icon, welcome screen and test screen together. Anto
 
 - Results and preferences stay in local storage on the device. **More → Settings → Clear Test History** removes saved tests and their usage records.
 - The app shell and saved history can open offline after caching. Live measurements require a connection. The service worker excludes measurement requests from its cache.
-- Browsers restrict access to nearby Wi-Fi names and signal strength. Connection and battery details depend on browser support.
+- Browsers restrict access to nearby Wi-Fi names and signal strength. Connection details depend on browser support.
 - Selecting a custom ping target sends requests directly from your device to that destination.
 
 ## Local development
