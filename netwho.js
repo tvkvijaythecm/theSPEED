@@ -69,7 +69,7 @@ export function mountNetWho(root) {
     root.innerHTML = `<h2>Find devices in a list</h2>
       <p>Copy the connected devices from your router’s settings or load a CSV or text file. Use one private IPv4 address per line. Name and status are optional.</p>
       <input aria-label="Router list" type="file" accept=".txt,.csv,text/plain,text/csv">
-      <textarea class="box" rows="5" aria-label="Device list" placeholder="192.168.1.1, Router, Online"></textarea>
+      <textarea class="box" rows="5" aria-label="Device list" placeholder="Example:&#10;192.168.1.4, Phone, Online&#10;192.168.1.1, Router, Online"></textarea>
       <p role="status"></p><button class="box action">Find devices</button>
       <button class="box row" id="cancel">Cancel</button>`;
     const note = find("[role=status]");
