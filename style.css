@@ -372,3 +372,19 @@ input {
     font-size: 12px;
   }
 }
+.install {
+  justify-items: center;
+  align-content: safe center;
+  padding: 60px 7%;
+}
+.install img {
+  border: 3px solid;
+  border-radius: 24px;
+  box-shadow: 4px 4px;
+}
+.install .action[hidden] {
+  display: none;
+}
+.install strong {
+  max-width: 260px;
+}

@@ -1,9 +1,3 @@
-import "@fontsource/barlow/latin-600.css";
-import "@fontsource/barlow/latin-800.css";
-import "@fontsource/barlow/latin-900-italic.css";
-import "@fontsource/barlow-condensed/latin-800.css";
-import "@fontsource/anton/latin-400.css";
-import "./style.css";
 import {
   createElement,
   Menu,
