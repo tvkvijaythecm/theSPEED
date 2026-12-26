@@ -1,0 +1,29 @@
+{
+  "name": "thespeed",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tvkvijaythecm/theSPEED.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/tvkvijaythecm/theSPEED/issues"
+  },
+  "homepage": "https://github.com/tvkvijaythecm/theSPEED#readme",
+  "dependencies": {
+    "@fontsource/anton": "^6.0.0",
+    "@fontsource/barlow": "^6.0.0",
+    "@fontsource/barlow-condensed": "^6.0.0",
+    "lucide": "^1.96.0",
+    "vite": "^8.4.6"
+  }
+}

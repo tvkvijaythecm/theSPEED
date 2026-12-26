@@ -1,0 +1,374 @@
+* {
+  box-sizing: border-box;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  background:
+    radial-gradient(#afa2de 1px, transparent 1.3px) 0 0/17px 17px,
+    #dfd7ff;
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  color: #101010;
+  font:
+    600 16px Barlow,
+    sans-serif;
+}
+html,
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+#app {
+  width: min(100%, 430px);
+  height: min(910px, 96dvh);
+  background: #fffaf0;
+  border: 3px solid;
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 7px 8px;
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 500px) {
+  #app {
+    height: 100dvh;
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+main {
+  padding: 0 5% 22px;
+  overflow: auto;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  flex: 1;
+}
+header,
+nav,
+.row,
+.flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header {
+  padding: calc(16px + env(safe-area-inset-top)) 5% 12px;
+}
+button,
+select,
+input {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+}
+button:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+svg {
+  vertical-align: middle;
+  flex: none;
+  stroke-width: 2.6;
+}
+header button {
+  padding: 4px;
+  position: relative;
+}
+header svg {
+  width: 27px;
+  height: 27px;
+}
+.logo {
+  font: italic 900 36px/1 Barlow;
+  letter-spacing: -2px;
+}
+.logo span {
+  color: #ff323b;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+.tile,
+.action,
+.row,
+select,
+.big {
+  font:
+    800 24px/1.06 "Barlow Condensed",
+    sans-serif;
+}
+h1 {
+  font-size: 32px;
+  flex: 1;
+}
+h2 {
+  margin: 22px 0 13px;
+  font-size: 27px;
+}
+p {
+  line-height: 1.4;
+  margin: 12px 0;
+}
+.box,
+select,
+input {
+  border: 2.5px solid #101010;
+  border-radius: 15px;
+  box-shadow: 4px 4px #101010;
+  background: var(--bg, #fff);
+  padding: 16px;
+  width: 100%;
+}
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 800;
+  margin: 4px 0 15px;
+  font-size: 15px;
+}
+.dot {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid;
+  border-radius: 50%;
+  background: #60ef51;
+  margin-right: 6px;
+}
+.status svg {
+  width: 19px;
+  margin-right: 5px;
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: #264bff;
+  color: white;
+  padding: 22px 16px;
+  height: clamp(165px, 23dvh, 206px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#101fa3 1.4px, transparent 1.7px) 0 0/7px 7px;
+  mask-image: linear-gradient(110deg, transparent 42%, black);
+}
+.hero strong {
+  font: 400 clamp(33px, 10vw, 44px) Anton;
+  letter-spacing: -1px;
+  transform: skew(-6deg);
+  text-shadow: 2px 3px #101010;
+}
+.hero small {
+  font-size: 14px;
+  margin: 0 0 20px;
+}
+.hero .action {
+  width: auto;
+  padding: 11px 14px;
+  font-size: 21px;
+}
+.hero .dial {
+  position: absolute;
+  right: 0;
+  width: 49%;
+  transform: rotate(-9deg);
+}
+.dial {
+  width: 100%;
+  display: block;
+  margin: auto;
+  max-width: 320px;
+}
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #ffea22;
+  color: #101010;
+  border-radius: 11px;
+  padding: 13px;
+  margin: 16px 0 6px;
+}
+.hero .action {
+  margin: 0;
+  position: relative;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+.tile {
+  height: clamp(95px, 14dvh, 130px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 13px 15px;
+  font-size: clamp(21px, 5.8vw, 25px);
+}
+.tile .flex {
+  width: 100%;
+  align-items: flex-start;
+}
+.tile svg:first-child {
+  width: 41px;
+  height: 41px;
+  stroke-width: 2.4;
+  filter: drop-shadow(2px 2px #ffffffa6);
+}
+.tile svg:last-child {
+  width: 20px;
+}
+nav {
+  background: #fff;
+  border-top: 2.5px solid;
+  padding: 8px 4% calc(8px + env(safe-area-inset-bottom));
+  gap: 4px;
+}
+nav button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  font: 800 13px Barlow;
+  flex: 1;
+  border: 2px solid transparent;
+  padding: 5px;
+  border-radius: 12px;
+}
+.active {
+  background: #ffea22;
+  border-color: #101010;
+  box-shadow: 2px 2px #101010;
+}
+.row {
+  margin: 12px 0;
+  font-size: 21px;
+  padding: 14px;
+}
+.row span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.row b {
+  font-size: 18px;
+}
+.center {
+  text-align: center;
+  padding: 24px 10px;
+  margin: 12px 0;
+}
+.big {
+  display: block;
+  font-size: 51px;
+  overflow-wrap: anywhere;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin: 12px 0 20px;
+}
+.tabs button {
+  flex: 1;
+  text-align: center;
+  font-weight: 800;
+  padding: 9px 2px;
+  border: 2px solid;
+  border-radius: 9px;
+}
+a {
+  color: #143cca;
+}
+select,
+input {
+  margin: 7px 0 14px;
+}
+.splash {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 18px;
+  background: linear-gradient(
+    150deg,
+    #ff4040 13%,
+    #101010 13% 13.5%,
+    transparent 13.5% 86%,
+    #101010 86% 86.5%,
+    #264bff 86.5%
+  );
+}
+.splash .logo {
+  font-size: 65px;
+}
+.splash .box {
+  transform: rotate(-4deg);
+}
+@media (max-width: 365px) {
+  .tile {
+    padding: 11px 9px;
+    font-size: 20px;
+  }
+  .hero small {
+    font-size: 12px;
+  }
+  .hero .action {
+    padding: 9px;
+  }
+  .hero .dial {
+    width: 46%;
+  }
+}
+.plot {
+  margin: 15px 0;
+  font-weight: 800;
+}
+.plot div {
+  height: 100px;
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  margin-top: 30px;
+  border-bottom: 2px solid;
+  background: repeating-linear-gradient(#dadada 0 1px, transparent 1px 25px);
+}
+.plot span {
+  position: relative;
+  width: 10%;
+  background: #264bff;
+  border: 1px solid;
+  border-bottom: 0;
+}
+.plot small {
+  position: absolute;
+  top: -21px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+}
+@media (min-width: 366px) and (max-width: 389px) {
+  .hero small {
+    font-size: 12px;
+  }
+}
