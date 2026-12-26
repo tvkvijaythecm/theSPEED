@@ -18,7 +18,11 @@ if (standalone.matches || navigator.standalone === true) {
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const steps = apple
-    ? "Open in Safari, tap Share, then Add to Home Screen. If shown, turn on Open as Web App and tap Add."
+    ? `In Safari, tap&nbsp;<svg role="img" aria-label="Share" width="22" height="26"
+        viewBox="0 0 22 26" fill="none" stroke="#007aff" style="stroke-width:1.7"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 8H2v16h18V8h-5M11 16V2m-4 4 4-4 4 4"/>
+      </svg> then <strong>“Add to Home Screen”</strong>. If shown, turn on Open as Web App and tap Add.`
     : /Android/.test(navigator.userAgent)
       ? "Open in Chrome, tap ⋮, then Add to Home screen → Install."
       : "Open in Chrome or Edge and choose Install TheSpeed in the address bar or browser menu.";
