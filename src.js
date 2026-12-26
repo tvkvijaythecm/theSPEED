@@ -430,19 +430,20 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function measure(n = 0, upload = false, url = "") {
   const signal = AbortSignal.any([
     controller.signal,
-    AbortSignal.timeout(10000),
+    AbortSignal.timeout(n ? 60000 : 10000),
   ]);
   const body = upload ? new Uint8Array(n) : undefined;
   if (body)
     for (let i = 0; i < n; i += 65536)
       crypto.getRandomValues(body.subarray(i, i + 65536));
   const start = performance.now();
-  const response = await fetch(url || "/measure?n=" + n, {
+  const response = await fetch(url || "/api/measure?n=" + n, {
     signal,
     cache: "no-store",
     credentials: "omit",
     mode: url ? "no-cors" : "same-origin",
     method: url ? "HEAD" : upload ? "POST" : "GET",
+    headers: upload ? { "Content-Type": "application/octet-stream" } : {},
     body,
   });
   if (
